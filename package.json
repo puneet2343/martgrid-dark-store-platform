@@ -1,0 +1,47 @@
+{
+  "name": "martgrid-dark-store-platform",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:local": "tsx scripts/local-db.ts",
+    "loadtest": "tsx scripts/loadtest.ts",
+    "race": "tsx scripts/race.ts"
+  },
+  "dependencies": {
+    "@vercel/functions": "^3.11.4",
+    "leaflet": "^1.9.4",
+    "marked": "^18.3.0",
+    "mongodb": "^7.9.1",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/autocannon": "^7.12.7",
+    "@types/leaflet": "^1.9.23",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "autocannon": "^9.0.0",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "mongodb-memory-server": "^11.4.0",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "description": "MartGrid: a dark-store network platform (backend case study). Simulated data.",
+  "engines": {
+    "node": ">=20.9"
+  }
+}
