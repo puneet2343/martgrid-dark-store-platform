@@ -57,47 +57,50 @@ button:disabled {
   opacity: 0.6;
 }
 
-.card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  border-radius: 999px;
-  padding: 0.45rem 0.95rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition: background-color 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
-}
-.btn:active {
-  transform: scale(0.98);
-}
-.btn-primary {
-  background: var(--accent);
-  color: #fff;
-}
-.btn-primary:hover {
-  background: #0077ed;
-}
-.btn-ghost {
-  border: 1px solid var(--line);
-  background: #fff;
-  color: var(--ink);
-}
-.btn-ghost:hover {
-  border-color: #c7c7cc;
-  background: #fafafa;
-}
-
-.row-hover {
-  transition: background-color 0.12s;
-}
-.row-hover:hover {
-  background: #f7f7f9;
+/* Component classes live in the components layer so Tailwind utilities (e.g. lg:hidden) can override them. */
+@layer components {
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+  }
+  
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 999px;
+    padding: 0.45rem 0.95rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
+  }
+  .btn:active {
+    transform: scale(0.98);
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover {
+    background: #0077ed;
+  }
+  .btn-ghost {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+  }
+  .btn-ghost:hover {
+    border-color: #c7c7cc;
+    background: #fafafa;
+  }
+  
+  .row-hover {
+    transition: background-color 0.12s;
+  }
+  .row-hover:hover {
+    background: #f7f7f9;
+  }
 }
 
 /* Rendered markdown in /docs */
@@ -120,6 +123,10 @@ button:disabled {
 .prose-doc blockquote { border-left: 3px solid var(--line); padding-left: 1rem; color: var(--muted); }
 .prose-doc hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 .prose-doc .mermaid { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 1rem; overflow-x: auto; text-align: center; }
+
+.leaflet-tile-pane {
+  filter: grayscale(1) brightness(1.04) contrast(0.92);
+}
 
 .leaflet-container {
   font-family: var(--font-sans);

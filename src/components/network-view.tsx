@@ -53,9 +53,9 @@ export function NetworkView() {
       L.current = leaflet;
       map.current = leaflet.map(mapEl.current, { zoomControl: true, scrollWheelZoom: false }).setView([25.15, 55.27], 11);
       leaflet
-        .tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>',
-          maxZoom: 18,
+        .tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+          maxZoom: 19,
         })
         .addTo(map.current);
       layer.current = leaflet.layerGroup().addTo(map.current);
@@ -91,7 +91,7 @@ export function NetworkView() {
     for (const d of dcs?.data ?? []) {
       leaflet
         .marker([d.location.lat, d.location.lng], {
-          icon: leaflet.divIcon({ className: "", html: '<div style="background:#1d1d1f;color:#fff;font:600 10px Inter,sans-serif;padding:3px 6px;border-radius:6px;white-space:nowrap">DC</div>' }),
+          icon: leaflet.divIcon({ className: "", iconSize: [30, 18], iconAnchor: [15, 9], html: '<div style="background:#1d1d1f;color:#fff;font:600 10px Inter,sans-serif;padding:3px 6px;border-radius:6px;white-space:nowrap">DC</div>' }),
         })
         .bindTooltip(`${d.name} · lead time ${d.leadTimeHours} h`)
         .addTo(layer.current);
@@ -116,7 +116,7 @@ export function NetworkView() {
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
-      <div className="card relative overflow-hidden p-0">
+      <div className="card relative self-start overflow-hidden p-0">
         <div className="absolute right-3 top-3 z-[500] flex gap-1 rounded-full border border-line bg-white/90 p-1 backdrop-blur">
           {(["Dubai", "Abu Dhabi"] as const).map((c) => (
             <button key={c} onClick={() => setCity(c)} className={`rounded-full px-3 py-1 text-xs font-medium ${city === c ? "bg-ink text-white" : "text-muted hover:text-ink"}`}>

@@ -156,9 +156,11 @@ export function allocate(stores: StoreSnapshot[], req: AllocationRequest): Alloc
   const candidates = stores.map((s) => evaluateCandidate(s, req));
   const byId = new Map(stores.map((s) => [s.id, s]));
   const eligible = candidates.filter((c) => c.eligible).sort(byScore);
+  // Eligible stores by score, then rejected stores by distance (nearest rejections are the interesting ones).
   const sortedCandidates = [...candidates].sort((a, b) => {
     if (a.eligible !== b.eligible) return a.eligible ? -1 : 1;
-    return byScore(a, b) || a.distanceKm - b.distanceKm;
+    if (!a.eligible) return a.distanceKm - b.distanceKm || a.storeId.localeCompare(b.storeId);
+    return byScore(a, b);
   });
 
   // 1. A single store that can supply the whole basket.
