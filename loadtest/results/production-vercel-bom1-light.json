@@ -1,0 +1,695 @@
+{
+  "label": "production-vercel-bom1-light",
+  "baseUrl": "https://martgrid.vercel.app",
+  "at": "2026-11-27T13:50:04.568Z",
+  "node": "v24.18.0",
+  "durationPerScenarioSeconds": 10,
+  "connections": 4,
+  "results": [
+    {
+      "scenario": "read-stores",
+      "durationSeconds": 10.04,
+      "connections": 4,
+      "requests": 252,
+      "throughputRps": 25.2,
+      "latencyMs": {
+        "p50": 42,
+        "p90": 754,
+        "p97_5": 788,
+        "p99": 809,
+        "max": 821,
+        "mean": 158.4
+      },
+      "statusClasses": {
+        "1xx": 0,
+        "2xx": 252,
+        "3xx": 0,
+        "4xx": 0,
+        "5xx": 0
+      },
+      "non2xx": 0,
+      "errors": 0,
+      "timeouts": 0
+    },
+    {
+      "scenario": "allocate-preview",
+      "durationSeconds": 10.05,
+      "connections": 4,
+      "requests": 249,
+      "throughputRps": 24.9,
+      "latencyMs": {
+        "p50": 40,
+        "p90": 765,
+        "p97_5": 798,
+        "p99": 818,
+        "max": 948,
+        "mean": 160.1
+      },
+      "statusClasses": {
+        "1xx": 0,
+        "2xx": 249,
+        "3xx": 0,
+        "4xx": 0,
+        "5xx": 0
+      },
+      "non2xx": 0,
+      "errors": 0,
+      "timeouts": 0
+    },
+    {
+      "scenario": "place-orders",
+      "durationSeconds": 10.12,
+      "connections": 4,
+      "requests": 18,
+      "throughputRps": 1.8,
+      "latencyMs": {
+        "p50": 1977,
+        "p90": 3971,
+        "p97_5": 3984,
+        "p99": 3984,
+        "max": 3984,
+        "mean": 2036.2
+      },
+      "statusClasses": {
+        "1xx": 0,
+        "2xx": 18,
+        "3xx": 0,
+        "4xx": 0,
+        "5xx": 0
+      },
+      "non2xx": 0,
+      "errors": 0,
+      "timeouts": 0,
+      "pickedDuringRun": 12,
+      "outcomesLast5Min": {
+        "single": 35,
+        "split": 0,
+        "partial": 0,
+        "rejected": 1
+      },
+      "note": "201 = allocated, 200 = valid order rejected by the engine (no capacity/stock in range), 409 = lost a race on every retry. A background picker picks allocated orders during the run."
+    },
+    {
+      "scenario": "hot-sku-race",
+      "durationSeconds": 10.11,
+      "connections": 4,
+      "requests": 32,
+      "throughputRps": 3.2,
+      "latencyMs": {
+        "p50": 1011,
+        "p90": 1977,
+        "p97_5": 2021,
+        "p99": 2021,
+        "max": 2021,
+        "mean": 1213.6
+      },
+      "statusClasses": {
+        "1xx": 0,
+        "2xx": 32,
+        "3xx": 0,
+        "4xx": 0,
+        "5xx": 0
+      },
+      "non2xx": 0,
+      "errors": 0,
+      "timeouts": 0,
+      "stockOffered": 100,
+      "reservedAfter": 33,
+      "availableAfter": 67,
+      "oversold": false,
+      "consistencyOk": true,
+      "note": "201 = got a unit, 409 = INSUFFICIENT_STOCK once the row is empty"
+    }
+  ],
+  "serverSideMetricsAfter": {
+    "generatedAt": "2026-11-27T13:50:03.508Z",
+    "http": {
+      "windowMinutes": 15,
+      "requests": 679,
+      "errors5xx": 0,
+      "p50Ms": 9.6,
+      "p95Ms": 3350,
+      "p99Ms": 5150,
+      "bucketsMs": [
+        5,
+        10,
+        25,
+        50,
+        75,
+        100,
+        150,
+        200,
+        300,
+        500,
+        750,
+        1000,
+        2000,
+        5000,
+        "+Inf"
+      ],
+      "routes": [
+        {
+          "route": "GET /api/v1/stores",
+          "count": 259,
+          "errors": 0,
+          "meanMs": 124.7,
+          "p50Ms": 9.1,
+          "p95Ms": 731.9,
+          "p99Ms": 941.1
+        },
+        {
+          "route": "POST /api/v1/allocations/preview",
+          "count": 253,
+          "errors": 0,
+          "meanMs": 122.1,
+          "p50Ms": 8.1,
+          "p95Ms": 756.7,
+          "p99Ms": 951.3
+        },
+        {
+          "route": "POST /api/v1/reservations",
+          "count": 78,
+          "errors": 0,
+          "meanMs": 2315.2,
+          "p50Ms": 1666.7,
+          "p95Ms": 4744.1,
+          "p99Ms": 6100
+        },
+        {
+          "route": "POST /api/v1/orders",
+          "count": 26,
+          "errors": 0,
+          "meanMs": 1740.3,
+          "p50Ms": 1500,
+          "p95Ms": 4566.7,
+          "p99Ms": 4913.3
+        },
+        {
+          "route": "POST /api/v1/orders/{orderId}/pick",
+          "count": 12,
+          "errors": 0,
+          "meanMs": 2673.3,
+          "p50Ms": 2000,
+          "p95Ms": 4700,
+          "p99Ms": 4940
+        },
+        {
+          "route": "GET /api/v1/metrics",
+          "count": 6,
+          "errors": 0,
+          "meanMs": 4080.7,
+          "p50Ms": 75,
+          "p95Ms": 9250,
+          "p99Ms": 9850
+        },
+        {
+          "route": "POST /api/v1/simulator/tick",
+          "count": 6,
+          "errors": 0,
+          "meanMs": 7624.1,
+          "p50Ms": 1500,
+          "p95Ms": 9250,
+          "p99Ms": 9850
+        },
+        {
+          "route": "POST /api/v1/reservations/{reservationId}/release",
+          "count": 6,
+          "errors": 0,
+          "meanMs": 288,
+          "p50Ms": 37.5,
+          "p95Ms": 962.5,
+          "p99Ms": 992.5
+        },
+        {
+          "route": "GET /api/v1/orders",
+          "count": 5,
+          "errors": 0,
+          "meanMs": 381.6,
+          "p50Ms": 400,
+          "p95Ms": 937.5,
+          "p99Ms": 987.5
+        },
+        {
+          "route": "GET /api/v1/alerts",
+          "count": 4,
+          "errors": 0,
+          "meanMs": 7056.5,
+          "p50Ms": 1000,
+          "p95Ms": 9500,
+          "p99Ms": 9900
+        },
+        {
+          "route": "GET /api/v1/stores/{storeId}/stock/{sku}",
+          "count": 4,
+          "errors": 0,
+          "meanMs": 412.7,
+          "p50Ms": 10,
+          "p95Ms": 950,
+          "p99Ms": 990
+        },
+        {
+          "route": "GET /api/v1/simulator",
+          "count": 3,
+          "errors": 0,
+          "meanMs": 7.2,
+          "p50Ms": 7.5,
+          "p95Ms": 9.8,
+          "p99Ms": 10
+        },
+        {
+          "route": "GET /api/v1/replenishment/plan",
+          "count": 2,
+          "errors": 0,
+          "meanMs": 794,
+          "p50Ms": 875,
+          "p95Ms": 987.5,
+          "p99Ms": 997.5
+        },
+        {
+          "route": "GET /api/v1/metrics/prometheus",
+          "count": 2,
+          "errors": 0,
+          "meanMs": 72.3,
+          "p50Ms": 75,
+          "p95Ms": 97.5,
+          "p99Ms": 99.5
+        },
+        {
+          "route": "GET /api/v1/inventory/heatmap",
+          "count": 2,
+          "errors": 0,
+          "meanMs": 23,
+          "p50Ms": 25,
+          "p95Ms": 47.5,
+          "p99Ms": 49.5
+        },
+        {
+          "route": "GET /api/v1/forecast",
+          "count": 2,
+          "errors": 0,
+          "meanMs": 11.2,
+          "p50Ms": 10,
+          "p95Ms": 23.5,
+          "p99Ms": 24.7
+        },
+        {
+          "route": "GET /api/v1/events",
+          "count": 2,
+          "errors": 0,
+          "meanMs": 12,
+          "p50Ms": 17.5,
+          "p95Ms": 24.3,
+          "p99Ms": 24.9
+        },
+        {
+          "route": "GET /api/v1/audit",
+          "count": 2,
+          "errors": 0,
+          "meanMs": 8.5,
+          "p50Ms": 7.5,
+          "p95Ms": 9.8,
+          "p99Ms": 10
+        },
+        {
+          "route": "POST /api/v1/stores/{storeId}/stock/{sku}/adjustments",
+          "count": 2,
+          "errors": 0,
+          "meanMs": 17.4,
+          "p50Ms": 17.5,
+          "p95Ms": 24.3,
+          "p99Ms": 24.9
+        },
+        {
+          "route": "GET /api/v1/consistency",
+          "count": 2,
+          "errors": 0,
+          "meanMs": 836,
+          "p50Ms": 875,
+          "p95Ms": 987.5,
+          "p99Ms": 997.5
+        },
+        {
+          "route": "POST /api/v1/orders/{orderId}/cancel",
+          "count": 1,
+          "errors": 0,
+          "meanMs": 77.2,
+          "p50Ms": 87.5,
+          "p95Ms": 98.8,
+          "p99Ms": 99.8
+        }
+      ],
+      "series": [
+        {
+          "minute": "2026-11-27T13:38:00.000Z",
+          "requests": 1,
+          "p95Ms": 197.5
+        },
+        {
+          "minute": "2026-11-27T13:47:00.000Z",
+          "requests": 27,
+          "p95Ms": 8875
+        },
+        {
+          "minute": "2026-11-27T13:48:00.000Z",
+          "requests": 60,
+          "p95Ms": 4823.5
+        },
+        {
+          "minute": "2026-11-27T13:49:00.000Z",
+          "requests": 579,
+          "p95Ms": 1265.8
+        },
+        {
+          "minute": "2026-11-27T13:50:00.000Z",
+          "requests": 12,
+          "p95Ms": 1880
+        }
+      ]
+    },
+    "business": {
+      "windowMinutes": 15,
+      "orders": 38,
+      "outcomes": {
+        "single": 37,
+        "split": 0,
+        "partial": 0,
+        "rejected": 1
+      },
+      "statuses": {
+        "allocated": 24,
+        "rejected": 1,
+        "cancelled": 1,
+        "picked": 12
+      },
+      "allocationSuccessRate": 0.974,
+      "avgPromisedEtaMinutes": 15.7,
+      "engineComputeMs": {
+        "p50": 0.119,
+        "p95": 15.935,
+        "samples": 43
+      },
+      "stockouts": {
+        "rows": 2,
+        "ofRows": 528
+      },
+      "activeReservations": 60,
+      "shipmentsInTransit": 8,
+      "outbox": {
+        "pending": 2,
+        "done": 295,
+        "dead": 0,
+        "oldestPendingAgeSeconds": 14
+      },
+      "ordersPerMinute": [
+        {
+          "minute": "2026-11-27T13:47:00.000Z",
+          "total": 8,
+          "rejected": 1
+        },
+        {
+          "minute": "2026-11-27T13:48:00.000Z",
+          "total": 8,
+          "rejected": 0
+        },
+        {
+          "minute": "2026-11-27T13:49:00.000Z",
+          "total": 22,
+          "rejected": 0
+        }
+      ]
+    }
+  },
+  "metricsBefore": {
+    "generatedAt": "2026-11-27T13:49:38.642Z",
+    "http": {
+      "windowMinutes": 5,
+      "requests": 598,
+      "errors5xx": 0,
+      "p50Ms": 9.1,
+      "p95Ms": 2979.4,
+      "p99Ms": 5728.6,
+      "bucketsMs": [
+        5,
+        10,
+        25,
+        50,
+        75,
+        100,
+        150,
+        200,
+        300,
+        500,
+        750,
+        1000,
+        2000,
+        5000,
+        "+Inf"
+      ],
+      "routes": [
+        {
+          "route": "GET /api/v1/stores",
+          "count": 259,
+          "errors": 0,
+          "meanMs": 124.7,
+          "p50Ms": 9.1,
+          "p95Ms": 731.9,
+          "p99Ms": 941.1
+        },
+        {
+          "route": "POST /api/v1/allocations/preview",
+          "count": 253,
+          "errors": 0,
+          "meanMs": 122.1,
+          "p50Ms": 8.1,
+          "p95Ms": 756.7,
+          "p99Ms": 951.3
+        },
+        {
+          "route": "POST /api/v1/reservations",
+          "count": 42,
+          "errors": 0,
+          "meanMs": 3269.1,
+          "p50Ms": 3235.3,
+          "p95Ms": 4902.9,
+          "p99Ms": 7900
+        },
+        {
+          "route": "POST /api/v1/simulator/tick",
+          "count": 6,
+          "errors": 0,
+          "meanMs": 7624.1,
+          "p50Ms": 1500,
+          "p95Ms": 9250,
+          "p99Ms": 9850
+        },
+        {
+          "route": "POST /api/v1/reservations/{reservationId}/release",
+          "count": 6,
+          "errors": 0,
+          "meanMs": 288,
+          "p50Ms": 37.5,
+          "p95Ms": 962.5,
+          "p99Ms": 992.5
+        },
+        {
+          "route": "GET /api/v1/metrics",
+          "count": 4,
+          "errors": 0,
+          "meanMs": 5909.4,
+          "p50Ms": 75,
+          "p95Ms": 9500,
+          "p99Ms": 9900
+        },
+        {
+          "route": "GET /api/v1/alerts",
+          "count": 4,
+          "errors": 0,
+          "meanMs": 7056.5,
+          "p50Ms": 1000,
+          "p95Ms": 9500,
+          "p99Ms": 9900
+        },
+        {
+          "route": "GET /api/v1/simulator",
+          "count": 3,
+          "errors": 0,
+          "meanMs": 7.2,
+          "p50Ms": 7.5,
+          "p95Ms": 9.8,
+          "p99Ms": 10
+        },
+        {
+          "route": "POST /api/v1/orders",
+          "count": 3,
+          "errors": 0,
+          "meanMs": 108,
+          "p50Ms": 21.3,
+          "p95Ms": 470,
+          "p99Ms": 494
+        },
+        {
+          "route": "GET /api/v1/replenishment/plan",
+          "count": 2,
+          "errors": 0,
+          "meanMs": 794,
+          "p50Ms": 875,
+          "p95Ms": 987.5,
+          "p99Ms": 997.5
+        },
+        {
+          "route": "GET /api/v1/metrics/prometheus",
+          "count": 2,
+          "errors": 0,
+          "meanMs": 72.3,
+          "p50Ms": 75,
+          "p95Ms": 97.5,
+          "p99Ms": 99.5
+        },
+        {
+          "route": "GET /api/v1/inventory/heatmap",
+          "count": 2,
+          "errors": 0,
+          "meanMs": 23,
+          "p50Ms": 25,
+          "p95Ms": 47.5,
+          "p99Ms": 49.5
+        },
+        {
+          "route": "GET /api/v1/forecast",
+          "count": 2,
+          "errors": 0,
+          "meanMs": 11.2,
+          "p50Ms": 10,
+          "p95Ms": 23.5,
+          "p99Ms": 24.7
+        },
+        {
+          "route": "GET /api/v1/events",
+          "count": 2,
+          "errors": 0,
+          "meanMs": 12,
+          "p50Ms": 17.5,
+          "p95Ms": 24.3,
+          "p99Ms": 24.9
+        },
+        {
+          "route": "GET /api/v1/audit",
+          "count": 2,
+          "errors": 0,
+          "meanMs": 8.5,
+          "p50Ms": 7.5,
+          "p95Ms": 9.8,
+          "p99Ms": 10
+        },
+        {
+          "route": "GET /api/v1/stores/{storeId}/stock/{sku}",
+          "count": 2,
+          "errors": 0,
+          "meanMs": 9,
+          "p50Ms": 7.5,
+          "p95Ms": 9.8,
+          "p99Ms": 10
+        },
+        {
+          "route": "POST /api/v1/stores/{storeId}/stock/{sku}/adjustments",
+          "count": 1,
+          "errors": 0,
+          "meanMs": 20.6,
+          "p50Ms": 17.5,
+          "p95Ms": 24.3,
+          "p99Ms": 24.9
+        },
+        {
+          "route": "GET /api/v1/consistency",
+          "count": 1,
+          "errors": 0,
+          "meanMs": 751.8,
+          "p50Ms": 875,
+          "p95Ms": 987.5,
+          "p99Ms": 997.5
+        },
+        {
+          "route": "POST /api/v1/orders/{orderId}/cancel",
+          "count": 1,
+          "errors": 0,
+          "meanMs": 77.2,
+          "p50Ms": 87.5,
+          "p95Ms": 98.8,
+          "p99Ms": 99.8
+        },
+        {
+          "route": "GET /api/v1/orders",
+          "count": 1,
+          "errors": 0,
+          "meanMs": 53.8,
+          "p50Ms": 62.5,
+          "p95Ms": 73.8,
+          "p99Ms": 74.8
+        }
+      ],
+      "series": [
+        {
+          "minute": "2026-11-27T13:47:00.000Z",
+          "requests": 27,
+          "p95Ms": 8875
+        },
+        {
+          "minute": "2026-11-27T13:48:00.000Z",
+          "requests": 60,
+          "p95Ms": 4823.5
+        },
+        {
+          "minute": "2026-11-27T13:49:00.000Z",
+          "requests": 511,
+          "p95Ms": 733.6
+        }
+      ]
+    },
+    "business": {
+      "windowMinutes": 5,
+      "orders": 16,
+      "outcomes": {
+        "single": 15,
+        "split": 0,
+        "partial": 0,
+        "rejected": 1
+      },
+      "statuses": {
+        "allocated": 14,
+        "cancelled": 1,
+        "rejected": 1
+      },
+      "allocationSuccessRate": 0.938,
+      "avgPromisedEtaMinutes": 18.8,
+      "engineComputeMs": {
+        "p50": 0.149,
+        "p95": 15.944,
+        "samples": 21
+      },
+      "stockouts": {
+        "rows": 2,
+        "ofRows": 528
+      },
+      "activeReservations": 14,
+      "shipmentsInTransit": 8,
+      "outbox": {
+        "pending": 0,
+        "done": 134,
+        "dead": 0,
+        "oldestPendingAgeSeconds": 0
+      },
+      "ordersPerMinute": [
+        {
+          "minute": "2026-11-27T13:47:00.000Z",
+          "total": 8,
+          "rejected": 1
+        },
+        {
+          "minute": "2026-11-27T13:48:00.000Z",
+          "total": 8,
+          "rejected": 0
+        }
+      ]
+    }
+  }
+}

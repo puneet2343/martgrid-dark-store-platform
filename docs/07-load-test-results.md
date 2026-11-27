@@ -84,4 +84,31 @@ Percentiles are interpolated inside fixed buckets (5, 10, 25, 50, 75, 100, 150, 
 
 The live deployment runs on free tiers (Vercel Hobby functions in `bom1`, MongoDB Atlas M0 with its shared-cluster throughput limits), so it was not load-tested hard. A light functional check over the internet is recorded below.
 
-PRODUCTION_RESULTS
+Run on 27 November 2026 from a laptop in India against https://martgrid.vercel.app (`loadtest/results/production-vercel-bom1-light.json`): **4 connections, 10 s per scenario**, admin key.
+
+| Scenario | Requests | Req/s | p50 ms | p90 ms | p99 ms | Responses |
+|---|---|---|---|---|---|---|
+| read-stores | 252 | 25.2 | 42 | 754 | 809 | all 2xx |
+| allocate-preview | 249 | 24.9 | 40 | 765 | 818 | all 2xx |
+| place-orders | 18 | 1.8 | 1,977 | 3,971 | 3,984 | all 2xx |
+| hot-sku-race | 32 | 3.2 | 1,011 | 1,977 | 2,021 | all 2xx; 33 of 100 units reserved; consistency clean |
+
+Server-side medians from the app's own histograms: **GET /stores 9.1 ms, allocation preview 8.1 ms**, POST /orders 1,500 ms, POST /reservations 1,667 ms. The database ping from the function is about 1.4 ms (same AWS region).
+
+What this says:
+
+- **Reads are fast** (single-digit milliseconds on the server). The client p90 of about 750 ms is the internet path plus new function instances starting while the load ramped up.
+- **Uncontended writes are fast too.** Sent one at a time, a reservation takes 120-140 ms and an order 150-400 ms end to end from the same laptop, most of it network.
+- **Concurrent writes to the same rows are slow on the free cluster.** With only 4 writers, orders and reservations queue on the same store and stock documents. Each transaction holds its writes for several round trips to a 3-node replica set with majority commits, so a conflicting transaction is aborted and retried by the driver, and the retries compound. On the laptop, with the database next to the server, the same conflicts resolve in milliseconds. It is the hot-row effect described above, amplified by distance; the fixes are the same (shorter transactions, sharded counters, event delivery outside the request path) plus a dedicated cluster.
+
+Functional check over real HTTP against production (`npm run race`):
+
+```
+Concurrent reservations at DXB-JVC: 40 requests for 5 units in 5939 ms
+  201 reserved: 5   409 insufficient: 35   other: 0 (201,409)
+  row after: on hand 5, reserved 5, available 0
+  PASS: exactly the available units were reserved, nothing oversold
+  released 5 reservations
+Idempotent retry: first 201 res_d8d4ba739a7d99fab546, retry 201 res_d8d4ba739a7d99fab546, Idempotent-Replayed=true
+Consistency report: all invariants hold
+```
