@@ -1,0 +1,59 @@
+ RUN  v5.1.2 (vitest, MongoDB 8 in-memory replica set via mongodb-memory-server)
+ ✓ test/integration/outbox-and-simulator.test.ts > transactional outbox and idempotent consumers > an order writes its events and one delivery per subscribed consumer in the same transaction 31ms
+ ✓ test/integration/outbox-and-simulator.test.ts > transactional outbox and idempotent consumers > delivers at least once; redelivery does not double-count projections 68ms
+ ✓ test/integration/outbox-and-simulator.test.ts > transactional outbox and idempotent consumers > a consumer that keeps failing is retried with back-off, then dead-lettered, then replayed 126ms
+ ✓ test/integration/outbox-and-simulator.test.ts > simulator > is throttled globally and keeps every invariant over many ticks 2579ms
+ ✓ test/integration/inventory-concurrency.test.ts > no overselling under concurrency > 200 concurrent reservations for 50 units: exactly 50 succeed 1959ms
+ ✓ test/integration/inventory-concurrency.test.ts > no overselling under concurrency > multi-unit requests racing for the last units never go negative 113ms
+ ✓ test/integration/inventory-concurrency.test.ts > no overselling under concurrency > concurrent orders competing for a scarce SKU: allocated units never exceed stock, and the losers re-allocate or reject 204ms
+ ✓ test/integration/inventory-concurrency.test.ts > no overselling under concurrency > a whole basket is all-or-nothing: one short line aborts every line 7ms
+ ✓ test/integration/inventory-concurrency.test.ts > no overselling under concurrency > optimistic concurrency: two cycle counts from the same version, one wins 11ms
+ ✓ test/integration/inventory-concurrency.test.ts > no overselling under concurrency > transfers move stock out of the donor and into transit atomically, then receive it 22ms
+ ✓ test/integration/inventory-concurrency.test.ts > no overselling under concurrency > the consistency report finds no violations after all of the above 11ms
+ ✓ test/integration/inventory-concurrency.test.ts > no overselling under concurrency > the stock row equals a full replay of its ledger 2ms
+ ✓ test/integration/orders-and-idempotency.test.ts > order lifecycle > place -> pick -> deliver moves stock and store load correctly 43ms
+ ✓ test/integration/orders-and-idempotency.test.ts > order lifecycle > cancel releases every reservation of a split order 35ms
+ ✓ test/integration/orders-and-idempotency.test.ts > order lifecycle > reservations expire after their TTL and give stock back 25ms
+ ✓ test/integration/orders-and-idempotency.test.ts > order lifecycle > an order whose reservation expires is marked expired and frees store capacity 19ms
+ ✓ test/integration/orders-and-idempotency.test.ts > order lifecycle > rejects an order outside every delivery zone and records why 5ms
+ ✓ test/integration/orders-and-idempotency.test.ts > idempotency > placing an order twice with the same deterministic id returns the first order 14ms
+ ✓ test/integration/orders-and-idempotency.test.ts > idempotency > concurrent duplicates of the same order (same key) create exactly one order 43ms
+ ✓ test/integration/orders-and-idempotency.test.ts > idempotency > a receipt retried 10 times concurrently adds stock once 74ms
+ ✓ test/integration/orders-and-idempotency.test.ts > idempotency > the same receipt key with a different quantity is refused 9ms
+ ✓ test/integration/orders-and-idempotency.test.ts > idempotency > HTTP idempotency records replay the stored response, reject a changed body, and remember business errors 19ms
+ ✓ test/integration/orders-and-idempotency.test.ts > idempotency > a key whose first attempt is still running gets IDEMPOTENCY_IN_PROGRESS 74ms
+ ✓ test/integration/metrics.test.ts > metrics > aggregates latency histograms written by many requests into percentiles 273ms
+ ✓ test/integration/metrics.test.ts > metrics > reports allocation outcomes and exposes Prometheus text 38ms
+ ✓ test/integration/http-api.test.ts > HTTP API > requires an API key for writes and explains how to get one 8ms
+ ✓ test/integration/http-api.test.ts > HTTP API > validates bodies with field-level errors 9ms
+ ✓ test/integration/http-api.test.ts > HTTP API > requires an Idempotency-Key on create endpoints 5ms
+ ✓ test/integration/http-api.test.ts > HTTP API > replays the original response for a retried request and rejects a changed body 57ms
+ ✓ test/integration/http-api.test.ts > HTTP API > concurrent HTTP reservations for the last units: 409s, never an oversell 187ms
+ ✓ test/integration/http-api.test.ts > HTTP API > serves an OpenAPI 3.1 document generated from the validation schemas 8ms
+ ✓ test/unit/planning.test.ts > geo and time > haversine gives the expected straight-line distance 1ms
+ ✓ test/unit/planning.test.ts > geo and time > store location is inside its own zone and far points are not 0ms
+ ✓ test/unit/planning.test.ts > geo and time > handles opening windows that cross midnight (Gulf time) 0ms
+ ✓ test/unit/planning.test.ts > forecasting > is deterministic and backtests with a sane error 5ms
+ ✓ test/unit/planning.test.ts > forecasting > applies the event multiplier (Ramadan) to every forecast day 1ms
+ ✓ test/unit/planning.test.ts > forecasting > returns nulls for a too-short history instead of a fake accuracy 0ms
+ ✓ test/unit/planning.test.ts > replenishment > computes safety stock, reorder point and order-up-to level 0ms
+ ✓ test/unit/planning.test.ts > replenishment > suggests whole cases and never more than the shelf can hold 0ms
+ ✓ test/unit/planning.test.ts > replenishment > recommends a transfer from an overstocked neighbour to a store that runs out before the DC arrives 1ms
+ ✓ test/unit/planning.test.ts > replenishment > next delivery = time to next DC wave (06:00/18:00 GST) + lead time 0ms
+ ✓ test/unit/planning.test.ts > alerts > raises stock-out, overload and dead-letter alerts with stable keys 0ms
+ ✓ test/unit/planning.test.ts > infrastructure helpers > canonical JSON ignores key order, so equal bodies hash equally 0ms
+ ✓ test/unit/planning.test.ts > infrastructure helpers > histogram percentiles interpolate inside buckets 0ms
+ ✓ test/unit/planning.test.ts > infrastructure helpers > retry back-off grows exponentially with jitter 0ms
+ ✓ test/unit/planning.test.ts > infrastructure helpers > simulated customers and baskets are plausible 2ms
+ ✓ test/unit/allocation.test.ts > allocation engine > picks the nearest store that has everything 2ms
+ ✓ test/unit/allocation.test.ts > allocation engine > prefers a less loaded store when distance is similar 0ms
+ ✓ test/unit/allocation.test.ts > allocation engine > rejects stores outside the zone, closed, at capacity or too slow, with reasons 11ms
+ ✓ test/unit/allocation.test.ts > allocation engine > splits across two stores when no single store has the basket 0ms
+ ✓ test/unit/allocation.test.ts > allocation engine > does not split when the policy forbids it, and falls back to partial when allowed 0ms
+ ✓ test/unit/allocation.test.ts > allocation engine > refuses partial fulfilment below the minimum fill rate 0ms
+ ✓ test/unit/allocation.test.ts > allocation engine > is deterministic on ties (store id breaks the tie) 0ms
+ ✓ test/unit/allocation.test.ts > allocation engine > computes ETA = prep (base + queue) + rider assign + travel 0ms
+ Test Files  7 passed (7)
+      Tests  54 passed (54)
+   Start at  19:10:07
+   Duration  13.08s (tests 88%, import 11%, transform 1%)

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>MartGrid: case study summary</title>
+<style>
+  @page { size: A4; margin: 13mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", -apple-system, Inter, Arial, sans-serif; color: #1d1d1f; font-size: 9.6pt; line-height: 1.42; margin: 0; }
+  h1 { font-size: 20pt; margin: 0; letter-spacing: -0.02em; }
+  .sub { color: #0071e3; font-weight: 600; font-size: 10pt; margin: 2px 0 8px; }
+  .lead { font-size: 10pt; margin: 0 0 9px; }
+  h2 { font-size: 10.5pt; margin: 11px 0 4px; letter-spacing: -0.01em; border-bottom: 1px solid #e3e3e8; padding-bottom: 2px; }
+  ul { margin: 0; padding-left: 15px; }
+  li { margin: 2px 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.8pt; }
+  th, td { text-align: left; padding: 2.5px 5px; border-bottom: 1px solid #ececf0; }
+  th { background: #f5f5f7; font-weight: 600; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .links { display: flex; gap: 14px; flex-wrap: wrap; font-size: 9pt; margin: 6px 0 0; }
+  .links b { color: #6e6e73; font-weight: 600; }
+  a { color: #0071e3; text-decoration: none; }
+  .foot { color: #6e6e73; font-size: 8pt; margin-top: 9px; border-top: 1px solid #e3e3e8; padding-top: 5px; }
+  .tag { display: inline-block; background: #fff4e0; color: #b06a00; border-radius: 10px; padding: 0 7px; font-size: 8pt; font-weight: 600; }
+</style>
+</head>
+<body>
+  <h1>MartGrid: a dark-store network platform</h1>
+  <div class="sub">A backend case study built for talabat's DMarts Network Management team · Puneet Shukla</div>
+  <p class="lead">
+    The backend of a quick-commerce network of eleven dark stores and two distribution centres in Dubai and Abu Dhabi
+    <span class="tag">simulated data</span>. It allocates a live order stream to stores, keeps stock correct under concurrency,
+    forecasts demand, plans replenishment and transfers, and publishes every change as a domain event. It maps to the team's
+    three stated themes: predicting demand, optimising stock movement, and catching problems before they surface.
+  </p>
+  <div class="links">
+    <span><b>Live</b> <a href="https://martgrid.vercel.app">martgrid.vercel.app</a></span>
+    <span><b>API</b> <a href="https://martgrid.vercel.app/docs/api">martgrid.vercel.app/docs/api</a></span>
+    <span><b>Code</b> <a href="https://github.com/puneet2343/martgrid-dark-store-platform">github.com/puneet2343/martgrid-dark-store-platform</a></span>
+  </div>
+
+  <div class="grid">
+    <div>
+      <h2>What the backend does</h2>
+      <ul>
+        <li><b>Order allocation:</b> scores every store on ETA (pick queue + travel), load and distance against the promise; two-store split or partial fallback; an explainable decision record on every order.</li>
+        <li><b>Inventory without overselling:</b> append-only ledger, reservations with a TTL, guarded atomic updates inside MongoDB transactions, optimistic concurrency, idempotency keys.</li>
+        <li><b>Replenishment:</b> per store x SKU forecast with a backtest, (R, s, S) reorder policy, DC truck loads by urgency, inter-store transfers.</li>
+        <li><b>Event-driven:</b> transactional outbox, idempotent consumers, retries with back-off, dead-letter queue with replay, audit trail.</li>
+        <li><b>API and operations:</b> REST /api/v1 with OpenAPI 3.1 generated from validators, RFC 9457 errors, API keys, rate limits, request ids, structured logs, latency histograms, a live invariant check.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Evidence</h2>
+      <ul>
+        <li><b>54 automated tests</b> (unit, integration on a real MongoDB replica set, HTTP), run in GitHub Actions on every push.</li>
+        <li><b>200 concurrent reservations for 50 units:</b> exactly 50 succeed, 150 get 409. The ledger replays to the stock row; duplicate requests create one order.</li>
+        <li><b>Load test</b> (autocannon, 10 connections, 20 s each, one laptop):</li>
+      </ul>
+      <table>
+        <tr><th>Scenario</th><th class="n">req/s</th><th class="n">p50 ms</th><th class="n">p99 ms</th></tr>
+        <tr><td>Allocation preview (engine + snapshot)</td><td class="n">518</td><td class="n">18</td><td class="n">29</td></tr>
+        <tr><td>Read stores (aggregation over 539 rows)</td><td class="n">359</td><td class="n">25</td><td class="n">48</td></tr>
+        <tr><td>Place order, events delivered in request</td><td class="n">38</td><td class="n">192</td><td class="n">1,297</td></tr>
+        <tr><td>Place order, delivery moved off the path</td><td class="n">174</td><td class="n">40</td><td class="n">211</td></tr>
+        <tr><td>One hot stock row, 300 units offered</td><td class="n">69</td><td class="n">31</td><td class="n">3,219</td></tr>
+      </table>
+      <ul><li>Hot row: 300 of 300 units reserved, the rest got 409, <b>zero oversell</b>, invariants clean. Engine time 0.04 ms per order.</li></ul>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <h2>Decisions worth discussing</h2>
+      <ul>
+        <li>Allocate on a lock-free snapshot, apply with guarded writes, re-allocate on conflict.</li>
+        <li>Resource ids derived from idempotency keys close the "committed but response lost" gap.</li>
+        <li>Reservation expiry is a transactional sweep, not a TTL index (which would lose the units).</li>
+        <li>Profiling showed the inline outbox drain dominated write latency; it is now bounded and configurable.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Next steps I would take</h2>
+      <ul>
+        <li>Port the allocation scorer to Go and run both against shared fixtures in CI.</li>
+        <li>Publish the outbox to Kafka with a schema registry; keep the idempotent consumers.</li>
+        <li>Hourly forecasts with calendar features (Ramadan, Eid, payday), FEFO and expiry, cycle-count drift alerts.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="foot">
+    Puneet Shukla · B.Tech CSE (AI &amp; ML), 2025 · SDE-1 at SS Innovations since April 2025 (Next.js, Node, TypeScript, MongoDB transactions, Socket.IO + Redis, Docker, AWS Lambda/DynamoDB/EventBridge, GitLab CI).
+    Not affiliated with talabat. Stores, catalogue, demand and orders are simulated; market figures in the repository's research notes are cited from talabat's public materials.
+  </div>
+</body>
+</html>
